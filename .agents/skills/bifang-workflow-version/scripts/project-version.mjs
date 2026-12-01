@@ -1,3 +1,5 @@
+import { readReleaseHistory } from './release-history.mjs';
+
 const productVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 const maximumMajor = '18446744073709551615';
 
@@ -25,3 +27,29 @@ export function summarizeProjectVersions(sources) {
   }
   return { version, sources };
 }
+
+/** Compute one product increment per release, retaining the existing base-100 component bounds. */
+export function nextProductVersion(previous, changes) {
+  const [major, minor, patch] = verifyReleaseVersion(previous).split('.').map(BigInt);
+  let value = major * 10000n + minor * 100n + patch;
+  if (changes.includes('feature')) value += 100n - patch;
+  else if (changes.includes('fixed')) value += 1n;
+  return verifyReleaseVersion([value / 10000n, value / 100n % 100n, value % 100n].join('.'));
+}
+
+export function calculateReleaseVersion(options) {
+  const { currentVersion, channel = 'release' } = options;
+  verifyReleaseVersion(currentVersion);
+  const { baseline, changes } = readReleaseHistory(options, verifyReleaseVersion);
+  const expectedVersion = baseline ? nextProductVersion(baseline.version, changes) : currentVersion;
+  let action = 'initial';
+  if (baseline) {
+    if (expectedVersion !== baseline.version) action = 'bump';
+    else if (!changes.length && !baseline.channels.includes(channel)) action = 'promote';
+    else action = 'unchanged';
+  }
+  return { previousVersion: baseline?.version ?? null, baselineTag: baseline?.tag ?? null,
+    baselineHead: baseline?.head ?? null, changes, expectedVersion, action };
+}
+
+export { renderJsonVersion } from './json-version.mjs';
