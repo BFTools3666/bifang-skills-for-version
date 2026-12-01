@@ -97,7 +97,7 @@ function classified({ message, trailer }) {
 
 function commitsInRange(git, range) {
   // Empty tokens separate commits; Git paths and commit messages cannot contain a NUL byte.
-  const fields = git(['log', '--topo-order', '--no-renames', '--diff-merges=first-parent', '--name-only', '-z',
+  const fields = git(['-c', 'trailer.separators=:', 'log', '--topo-order', '--no-renames', '--diff-merges=first-parent', '--name-only', '-z',
     '--format=%x00%H%x00%P%x00%(trailers:key=Bifang-Change-Type,valueonly,separator=%x2C)%x00%B', range]).split('\0');
   const commits = [];
   let index = 0;

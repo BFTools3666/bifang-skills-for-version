@@ -133,3 +133,14 @@ test('requires a previously published channel commit to reach another maintainer
   git('merge', '--no-ff', 'release', '-m', 'Merge branch release');
   assert.equal(plan().expectedVersion, '1.2.8');
 });
+
+test('reads the standard change trailer even with a custom Git trailer separator', t => {
+  const { git, commit, plan } = repository(t);
+  git('tag', 'v1.2.7');
+  git('config', 'trailer.separators', '=');
+  commit('search.js', '增加搜索入口\n\nBifang-Change-Type: feature');
+  const result = plan();
+  assert.deepEqual(result.changes, ['feature']);
+  assert.equal(result.expectedVersion, '1.3.0');
+  assert.equal(git('config', '--get', 'trailer.separators'), '=');
+});
