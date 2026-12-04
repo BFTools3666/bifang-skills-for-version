@@ -7,9 +7,13 @@ import test from 'node:test';
 import { calculateReleaseVersion, nextProductVersion } from '../.agents/skills/bifang-workflow-version/scripts/project-version.mjs';
 
 function repository(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-versions-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-versions-'));
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const root = path.join(scratch, 'repository');
+  fs.mkdirSync(root);
+  const globalConfig = path.join(scratch, 'gitconfig');
+  fs.writeFileSync(globalConfig, '');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git('init', '--initial-branch=main', '--template=');
   git('config', 'user.name', '版本测试');
