@@ -42,14 +42,15 @@ export function calculateReleaseVersion(options) {
   verifyReleaseVersion(currentVersion);
   const { baseline, changes } = readReleaseHistory(options, verifyReleaseVersion);
   const expectedVersion = baseline ? nextProductVersion(baseline.version, changes) : currentVersion;
+  const buildNumberIncrement = baseline ? Number(expectedVersion !== baseline.version) : null;
   let action = 'initial';
   if (baseline) {
-    if (expectedVersion !== baseline.version) action = 'bump';
+    if (buildNumberIncrement === 1) action = 'bump';
     else if (!changes.length && !baseline.channels.includes(channel)) action = 'promote';
     else action = 'unchanged';
   }
   return { previousVersion: baseline?.version ?? null, baselineTag: baseline?.tag ?? null,
-    baselineHead: baseline?.head ?? null, changes, expectedVersion, action };
+    baselineHead: baseline?.head ?? null, changes, expectedVersion, buildNumberIncrement, action };
 }
 
 export { renderJsonVersion } from './json-version.mjs';

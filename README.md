@@ -9,7 +9,7 @@ node scripts/harness.mjs discover --packs-dir .. --query "版本管理" --pack v
 node scripts/harness.mjs version --packs-dir .. --root /path/to/workspace --project portal --stage beta --next
 ```
 
-独立使用时，从 [.agents/skills/bifang-workflow-version/SKILL.md](.agents/skills/bifang-workflow-version/SKILL.md) 读取版本准备和复核步骤。`--next` 显示基准标签、差异类型和建议版本。一个或多个 feature 推进一次 minor 并将 patch 归零，只有 fixed 或 fixed 与重构并存时推进一次 patch。纯重构保持版本。
+独立使用时，从 [.agents/skills/bifang-workflow-version/SKILL.md](.agents/skills/bifang-workflow-version/SKILL.md) 读取版本准备和复核步骤。`--next` 显示基准标签、差异类型、建议外部版本和 `buildNumberIncrement`。一个或多个 feature 推进一次 minor 并将 patch 归零，只有 fixed 或 fixed 与重构并存时推进一次 patch。纯重构保持版本。外部版本任意一段变化时，实际构建号在上一个已发布构建号上恰好加 `1`，两者随同一个 PR 合入。
 
 ```sh
 node --test

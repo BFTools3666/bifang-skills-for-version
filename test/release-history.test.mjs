@@ -42,6 +42,7 @@ test('increments at most once and retains the existing component bounds and carr
 test('identifies incoming PRs from merged history after deletion and skips a reverted feature', t => {
   const { git, commit, plan } = repository(t);
   assert.equal(plan().action, 'initial');
+  assert.equal(plan().buildNumberIncrement, null);
   git('tag', 'v1.2.7');
   git('switch', '-c', 'feature-2026-12-01-search');
   commit('search.js', 'test: 覆盖搜索流程');
@@ -59,9 +60,11 @@ test('identifies incoming PRs from merged history after deletion and skips a rev
   git('tag', 'v1.2.8-beta.20261201', refactor);
   assert.equal(plan({ channel: 'beta' }).action, 'unchanged');
   assert.equal(plan({ channel: 'release' }).action, 'promote');
+  assert.equal(plan({ channel: 'release' }).buildNumberIncrement, 0);
   commit('reader.js', 'refactor: 提取读操作');
   assert.deepEqual(plan().changes, ['reconstructor']);
   assert.equal(plan().action, 'unchanged');
+  assert.equal(plan().buildNumberIncrement, 0);
 });
 
 test('uses member-specific baselines, tracked custom tags and consumed shared libraries', t => {
@@ -87,9 +90,25 @@ test('uses member-specific baselines, tracked custom tags and consumed shared li
   git('commit', '--allow-empty', '-m', 'feat: 无文件变更');
   commit('framework/core/lib.rs', 'chore: 修复共享业务逻辑\n\nBifang-Change-Type: fixed');
   assert.deepEqual(plan(options), { previousVersion: '1.4.2', baselineTag: custom, baselineHead: git('rev-parse', custom),
-    changes: ['fixed'], expectedVersion: '1.4.3', action: 'bump' });
+    changes: ['fixed'], expectedVersion: '1.4.3', buildNumberIncrement: 1, action: 'bump' });
   git('tag', '-d', custom);
   assert.throws(() => plan(options), /同步完整发布历史/u);
+});
+
+test('recommends one build number increment for changes to every public version component', t => {
+  const { git, commit, plan } = repository(t);
+  for (const [previousVersion, change, expectedVersion] of [
+    ['1.2.3', 'fix: 修复翻页', '1.2.4'],
+    ['1.2.99', 'fix: 修复搜索', '1.3.0'],
+    ['1.3.8', 'feat: 添加筛选', '1.4.0'],
+    ['1.99.99', 'fix: 修复筛选', '2.0.0'],
+  ]) {
+    git('tag', 'v' + previousVersion);
+    commit('reader.js', change);
+    const result = plan({ currentVersion: expectedVersion });
+    assert.equal(result.expectedVersion, expectedVersion);
+    assert.equal(result.buildNumberIncrement, 1);
+  }
 });
 
 test('recognizes a squash title and ignores features that leave no net change', t => {
