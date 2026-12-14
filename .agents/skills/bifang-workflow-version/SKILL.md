@@ -7,7 +7,7 @@ description: 根据已合入的需求、缺陷和重构计算外部版本和构�
 
 通过 `version.project` 加载本 Skill。使用 `node scripts/harness.mjs discover --query "版本管理" --pack version` 查找入口。
 
-用 `version --root <项目根>` 读取各已选适配器的版本来源。从 Workspace 根执行时加 `--project <ID>`。按适配器定位实际 Cargo 成员、前端清单、Go 生产配置及项目登记的版本镜像。
+用 `version --root <项目根>` 读取各已选适配器的版本来源。从 Workspace 根执行时加 `--project <ID>`。按已选适配器定位实际版本来源及项目登记的版本镜像。
 
 在已更新的主分支运行 `version --root <项目根> --stage <渠道> --next`。查看 `baselineTag`、`changes`、`expectedVersion`、`buildNumberIncrement` 和 `action`。首发使用项目当前版本。后续建议从当前提交可达的本项目最高产品版本标签计算。同版本的多个渠道使用最近的提交作为比较起点。Monorepo 仅统计该成员目录、其集中状态目录、共用 assets 和所消费 framework 库的差异。建议使用默认发布标签格式，以便后续计算识别版本和渠道。历史自定义标签通过其提交中已有的发布上下文核验。
 
