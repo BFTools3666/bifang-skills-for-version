@@ -22,8 +22,8 @@ test('checks that project adapters have matching version sources', () => {
   ];
   assert.deepEqual(summarizeProjectVersions(sources), { version: '1.0.0', sources });
   assert.throws(() => summarizeProjectVersions([]), /至少一个项目版本来源/u);
-  assert.throws(() => summarizeProjectVersions([{ capability: 'go-server.adapter', version: ' ' }]),
-    /go-server\.adapter 没有返回有效/u);
+  assert.throws(() => summarizeProjectVersions([{ capability: 'rust-server.adapter', version: ' ' }]),
+    /rust-server\.adapter 没有返回有效/u);
   assert.throws(() => summarizeProjectVersions([sources[0], { ...sources[1], version: '2.0.0' }]),
     /plasmo-extension\.adapter=1\.0\.0、react-web\.adapter=2\.0\.0/u);
 });
